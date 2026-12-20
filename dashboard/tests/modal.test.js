@@ -67,3 +67,39 @@ test("muatSaldoDrip mengembalikan null bila worker gagal", async () => {
   const api = { mode: "rest", drip: async () => { throw new ApiError(0, "x"); } };
   assert.equal(await muatSaldoDrip(api), null);
 });
+
+import { simpanOverride } from "../js/modal.js";
+
+function apiCatat(mode) {
+  const c = [];
+  return { c, api: { mode, drip: async (...a) => { c.push(["drip", ...a]); }, remove: async (...a) => { c.push(["remove", ...a]); }, insert: async (...a) => { c.push(["insert", ...a]); } } };
+}
+
+test("simpanOverride mode REST mengirim lewat worker /admin/save", async () => {
+  const { c, api } = apiCatat("rest");
+  await simpanOverride(api, { key: "SKU-1", price: 7000, hidden: false });
+  assert.deepEqual(c, [["drip", "save", { items: [{ key: "SKU-1", price: 7000, hidden: false }] }]]);
+});
+
+test("simpanOverride mode konektor menghapus lalu menulis ke drip_overrides", async () => {
+  const { c, api } = apiCatat("mcp");
+  await simpanOverride(api, { key: "SKU-1", price: 7000, hidden: true });
+  assert.deepEqual(c[0], ["remove", "drip_overrides", { key: "SKU-1" }]);
+  assert.equal(c[1][0], "insert");
+  assert.equal(c[1][1], "drip_overrides");
+  assert.deepEqual({ ...c[1][2], updated_at: undefined }, { key: "SKU-1", price: 7000, hidden: true, updated_at: undefined });
+});
+
+test("simpanOverride mode konektor tanpa harga dan tidak disembunyikan cukup menghapus baris", async () => {
+  const { c, api } = apiCatat("mcp");
+  await simpanOverride(api, { key: "SKU-1", price: null, hidden: false });
+  assert.deepEqual(c, [["remove", "drip_overrides", { key: "SKU-1" }]]);
+});
+
+test("simpanOverride menolak harga di luar 1 sampai 100000000 dan kunci aneh", async () => {
+  const { c, api } = apiCatat("rest");
+  await assert.rejects(simpanOverride(api, { key: "SKU-1", price: 0, hidden: false }));
+  await assert.rejects(simpanOverride(api, { key: "SKU-1", price: 100000001, hidden: false }));
+  await assert.rejects(simpanOverride(api, { key: "bad/key", price: 5000, hidden: false }));
+  assert.equal(c.length, 0);
+});

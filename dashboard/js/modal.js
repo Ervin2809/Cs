@@ -35,3 +35,18 @@ export async function muatSaldoDrip(api) {
     return null;
   }
 }
+
+// Simpan harga jual manual / sembunyikan produk Drip. Mode REST lewat worker /admin/save, mode konektor langsung ke tabel drip_overrides
+// (tabel yang sama yang ditulis worker).
+export async function simpanOverride(api, { key, price, hidden }) {
+  if (typeof key !== "string" || !/^(P:)?[A-Za-z0-9._ -]{1,120}$/.test(key)) throw new Error("Kunci tidak valid.");
+  if (price !== null && !(Number.isInteger(price) && price >= 1 && price <= 100000000)) {
+    throw new Error("Harga harus angka bulat Rp1 sampai Rp100.000.000.");
+  }
+  if (api.mode === "mcp") {
+    await api.remove("drip_overrides", { key });
+    if (price !== null || hidden) await api.insert("drip_overrides", { key, price, hidden: !!hidden, updated_at: new Date().toISOString() });
+    return;
+  }
+  await api.drip("save", { items: [{ key, price, hidden: hidden === true }] });
+}
