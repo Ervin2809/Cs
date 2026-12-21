@@ -11,7 +11,7 @@ const MENU = [
   ["Ringkasan", [["dashboard", "Dashboard", "▦"]]],
   ["Transaksi", [["order", "Order", "🧾"], ["topup", "Top-up", "💳"], ["user", "User", "👤"]]],
   ["Akun", [["akun", "Akun per web", "🗂"], ["gabungan", "Gabungan", "🔗"]]],
-  ["Kelola", [["produk", "Produk & stok", "📦"], ["harga-member", "Harga member", "🏷"], ["modal-drip", "Modal Drip", "💧"], ["promo", "Kode promo", "🎟"], ["tukar", "Tukar kode", "🎁"], ["hadiah", "Hadiah juara", "🏆"]]],
+  ["Kelola", [["harga-member", "Harga reseller", "🏷"], ["modal-drip", "Modal Drip", "💧"], ["promo", "Kode promo", "🎟"], ["tukar", "Tukar kode", "🎁"], ["hadiah", "Hadiah juara", "🏆"]]],
 ];
 const JUDUL = Object.fromEntries(MENU.flatMap(([, m]) => m.map(([k, n]) => [k, n])));
 

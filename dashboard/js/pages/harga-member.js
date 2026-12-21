@@ -16,11 +16,11 @@ export async function render(ctx) {
   const baris = produk.flatMap((p) => paket.filter((k) => k.product_id === p.id).map((k) => {
     const kunci = `${p.nama}|${k.label}`;
     return `<tr><td data-label="Produk">${esc(p.nama)}</td><td data-label="Paket">${esc(k.label)}</td><td data-label="Harga normal">${esc(rupiah(k.harga))}</td>
-      <td data-label="Harga member (Rp)"><input data-kunci="${esc(kunci)}" inputmode="numeric" value="${peta.has(kunci) ? esc(peta.get(kunci)) : ""}" placeholder="kosong = pakai harga normal" aria-label="Harga member ${esc(kunci)}"></td></tr>`;
+      <td data-label="Harga reseller (Rp)"><input data-kunci="${esc(kunci)}" inputmode="numeric" value="${peta.has(kunci) ? esc(peta.get(kunci)) : ""}" placeholder="kosong = pakai harga normal" aria-label="Harga reseller ${esc(kunci)}"></td></tr>`;
   })).join("");
-  tulis(ctx, `${judul("Harga member", "Isi hanya paket yang punya harga khusus member. Kolom kosong atau 0 dihapus.")}
-    <div class="tabel-edit"><table class="resp"><thead><tr><th>Produk</th><th>Paket</th><th>Harga normal</th><th>Harga member (Rp)</th></tr></thead><tbody>${baris || '<tr><td colspan="4" class="kosong">Belum ada data.</td></tr>'}</tbody></table></div>
-    <div class="aksi"><button type="button" id="hm-simpan" class="tombol">Simpan harga member</button><button type="button" id="hm-hapus" class="tombol bahaya">Hapus semua harga member</button></div>
+  tulis(ctx, `${judul("Harga reseller", "Isi hanya paket yang punya harga khusus reseller. Kolom kosong atau 0 dihapus.")}
+    <div class="tabel-edit"><table class="resp"><thead><tr><th>Produk</th><th>Paket</th><th>Harga normal</th><th>Harga reseller (Rp)</th></tr></thead><tbody>${baris || '<tr><td colspan="4" class="kosong">Belum ada data.</td></tr>'}</tbody></table></div>
+    <div class="aksi"><button type="button" id="hm-simpan" class="tombol">Simpan harga reseller</button><button type="button" id="hm-hapus" class="tombol bahaya">Hapus semua harga reseller</button></div>
     <p id="hm-err" class="pesan-err" role="alert"></p>`);
 
   const err = el.querySelector("#hm-err");
@@ -33,11 +33,11 @@ export async function render(ctx) {
   bSimpan.addEventListener("click", async () => {
     const entri = [...el.querySelectorAll("[data-kunci]")].map((i) => ({ kunci: i.dataset.kunci, nilai: i.value }));
     bSimpan.disabled = true;
-    await kirim(susunHargaMember(entri), "Harga member tersimpan.");
+    await kirim(susunHargaMember(entri), "Harga reseller tersimpan.");
     bSimpan.disabled = false;
   });
   el.querySelector("#hm-hapus").addEventListener("click", async () => {
-    if (!(await konfirmasi("Hapus SEMUA harga member? Semua member akan kembali ke harga normal.", { ya: "Ya, hapus semua" }))) return;
-    if (await kirim({}, "Semua harga member dihapus.")) el.querySelectorAll("[data-kunci]").forEach((i) => { i.value = ""; });
+    if (!(await konfirmasi("Hapus SEMUA harga reseller? Semua akan kembali ke harga normal.", { ya: "Ya, hapus semua" }))) return;
+    if (await kirim({}, "Semua harga reseller dihapus.")) el.querySelectorAll("[data-kunci]").forEach((i) => { i.value = ""; });
   });
 }
