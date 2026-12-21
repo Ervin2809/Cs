@@ -105,3 +105,4 @@ table.resp td:last-child{flex-wrap:wrap}
   table.resp td{display:table-cell;width:auto;padding:9px 10px;border-bottom:1px solid var(--garis)}
   table.resp td::before{content:none}
 }
+[data-chart="rugi"] .chart .pos{fill:var(--rugi)}

@@ -61,7 +61,7 @@ export async function render(ctx) {
     return `<tr data-perweb="${a}"><th>${a}</th><td>${esc(rupiah(x.omzet))}</td><td>${esc(rupiah(x.modal))}</td><td class="${x.untung < 0 ? "neg" : "pos"}">${esc(rupiah(x.untung))}</td><td class="neg">${esc(rupiah(x.rugi))}</td><td>${x.orderLunas}</td><td>${esc(rupiah(x.topupLunas))}</td></tr>`;
   }).join("");
 
-  const orderRugi = orders.filter((o) => o.untung != null && o.untung < 0).slice(0, 20).map((o) => ({ ...o, user: nama(o.user_id), rugi: -o.untung }));
+  const orderRugi = orders.filter((o) => o.untung != null && o.untung < 0).slice(0, 10).map((o) => ({ ...o, user: nama(o.user_id), rugi: -o.untung }));
   const kolomRugi = [
     { key: "created_at", label: "Waktu", format: tanggal },
     { key: "app", label: "Web" },
