@@ -3,7 +3,7 @@ import { ApiError } from "./errors.js";
 // Hanya tabel yang dipakai dashboard. kunci_internal, user_keys, telegram_* sengaja tidak ada.
 const TABEL_IZIN = new Set([
   "orders", "topups", "profiles", "products", "product_packages", "member_prices",
-  "promos", "redeem_codes", "prizes", "wallet_transfers", "drip_saldo_log", "drip_overrides", "drip_product_cache",
+  "promos", "redeem_codes", "prizes", "wallet_transfers", "drip_saldo_log", "drip_overrides", "drip_product_cache", "resellers", "reseller_setting",
 ]);
 const PERIODE = ["minggu", "bulan", "semua"];
 

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   cekHarga, cekStok, cekPromo, cekTukar, susunHadiah, susunHargaMember, buatKodeAcak, cariBaris, kelasStatus,
 } from "../js/validasi.js";
+import { cekDiskon, cekEmail } from "../js/validasi.js";
 
 test("cekHarga menerima angka dengan titik ribuan", () => {
   assert.deepEqual(cekHarga("1.500"), { ok: true, nilai: 1500 });
@@ -24,7 +25,7 @@ test("cekStok menerima nol dan menolak kosong atau terlalu besar", () => {
 test("cekPromo menormalkan kode jadi huruf besar tanpa karakter aneh", () => {
   const r = cekPromo({ kode: " hemat 10! ", jenis: "persen", nilai: "10", kuota: "0", sampai: "" });
   assert.equal(r.ok, true);
-  assert.deepEqual(r.data, { kode: "HEMAT10", jenis: "persen", nilai: 10, kuota: 0, sampai: null });
+  assert.deepEqual(r.data, { kode: "HEMAT10", jenis: "persen", nilai: 10, kuota: 0, maks_per_akun: 0, sampai: null });
 });
 
 test("cekPromo menolak kode pendek, persen di luar 1-100, dan nominal kosong", () => {
@@ -119,4 +120,22 @@ test("angka desimal, tanda minus, dan notasi ilmiah ditolak, bukan diam-diam dib
 test("susunHargaMember membuang isian tidak valid dan di atas batas", () => {
   const h = susunHargaMember([{ kunci: "a|1", nilai: "1.234" }, { kunci: "b|1", nilai: "500000000000" }, { kunci: "c|1", nilai: "1e20" }, { kunci: "d|1", nilai: "0" }]);
   assert.deepEqual(h, { "a|1": 1234 });
+});
+
+test("promo: maksimal pemakaian per akun, kosong berarti tanpa batas, tidak valid ditolak", () => {
+  assert.equal(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerAkun: "2" }).data.maks_per_akun, 2);
+  assert.equal(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerAkun: "" }).data.maks_per_akun, 0);
+  assert.match(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerAkun: "-1" }).pesan, /per akun/i);
+  assert.match(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerAkun: "1000000" }).pesan, /per akun/i);
+});
+
+test("cekDiskon menerima bilangan bulat 0 sampai 100 saja", () => {
+  assert.equal(cekDiskon("15").nilai, 15);
+  assert.equal(cekDiskon("0").nilai, 0);
+  for (const s of ["101", "-1", "15.5", "", "abc"]) assert.equal(cekDiskon(s).ok, false, s);
+});
+
+test("cekEmail merapikan huruf besar dan menolak format salah", () => {
+  assert.equal(cekEmail("  Budi@Gmail.COM ").nilai, "budi@gmail.com");
+  for (const s of ["", "budi", "budi@", "@x.com", "a b@x.com", "a@b", "a@@b.com"]) assert.equal(cekEmail(s).ok, false, s);
 });

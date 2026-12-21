@@ -41,7 +41,10 @@ export function cekPromo(f) {
   if (f.jenis === "nominal" && (nilai <= 0 || nilai > 100000000)) return gagal("Nilai potongan Rp1 sampai Rp100.000.000.");
   const sampai = tanggalAtauNull(f.sampai);
   if (!sampai.ok) return gagal("Tanggal berlaku tidak valid.");
-  return { ok: true, data: { kode, jenis: f.jenis, nilai, kuota: ke(f.kuota) || 0, sampai: sampai.nilai } };
+  const mapMentah = String(f.maksPerAkun ?? "").trim();
+  const maksPerAkun = mapMentah === "" ? 0 : ke(mapMentah);
+  if (!Number.isInteger(maksPerAkun) || maksPerAkun > 1000) return gagal("Maksimal pemakaian per akun harus angka 0 sampai 1.000 (0 = tanpa batas).");
+  return { ok: true, data: { kode, jenis: f.jenis, nilai, kuota: ke(f.kuota) || 0, maks_per_akun: maksPerAkun, sampai: sampai.nilai } };
 }
 
 export function cekTukar(f) {
@@ -100,4 +103,16 @@ export function cariBaris(rows, q, kolom) {
 const KELAS = { lunas: "st-ok", menunggu: "st-tunggu", dibayar: "st-tunggu", diproses: "st-tunggu", gagal: "st-buruk", batal: "st-buruk", tinjau: "st-tinjau" };
 export function kelasStatus(status) {
   return KELAS[status] || "st-tunggu";
+}
+
+export function cekDiskon(input) {
+  const n = ke(input);
+  if (!Number.isInteger(n) || n < 0 || n > 100) return gagal("Diskon harus angka bulat 0 sampai 100.");
+  return { ok: true, nilai: n };
+}
+
+export function cekEmail(input) {
+  const e = String(input ?? "").trim().toLowerCase();
+  if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return gagal("Isi alamat email yang benar.");
+  return { ok: true, nilai: e };
 }

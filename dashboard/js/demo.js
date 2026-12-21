@@ -66,6 +66,8 @@ function bangunData(now, kosong) {
   return {
     profiles, orders, topups,
     products: PRODUK.map((p) => ({ ...p })), product_packages: PAKET.map((p) => ({ ...p })),
+    resellers: kosong ? [] : [{ email: "reseller1@example.com", created_at: iso(now - 2 * HARI) }],
+    reseller_setting: [{ id: 1, diskon: 15 }],
     member_prices: kosong ? [] : [{ kunci: "DEMO PRODUK A|1 Hari", harga: 4500 }],
     promos: kosong ? [] : [
       { kode: "HEMAT10", jenis: "persen", nilai: 10, kuota: 0, terpakai: 3, sampai: null, created_at: iso(now - 5 * HARI) },
@@ -85,7 +87,7 @@ function cocok(row, filter) {
   return Object.entries(filter || {}).every(([k, v]) => (v === null ? row[k] == null : Array.isArray(v) ? v.includes(row[k]) : row[k] === v));
 }
 
-const KUNCI_UNIK = { promos: "kode", redeem_codes: "kode", member_prices: "kunci", drip_overrides: "key" };
+const KUNCI_UNIK = { resellers: "email", promos: "kode", redeem_codes: "kode", member_prices: "kunci", drip_overrides: "key" };
 
 export function createDemoApi({ mode = "rest", kosong = false, kedaluwarsa = false, lambat = 0, now = Date.now() } = {}) {
   const db = bangunData(now, kosong);

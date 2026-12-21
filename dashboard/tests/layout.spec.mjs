@@ -88,11 +88,11 @@ test("di HP tab bawah tampil dan sidebar tersembunyi", async () => {
   await page.tutup();
 });
 
-test("menu memuat semua 11 halaman", async () => {
+test("menu memuat semua 12 halaman", async () => {
   const page = await baru(1280);
   await buka(page);
   const n = await page.locator("nav.sidebar a[data-nav]").count();
-  assert.equal(n, 11);
+  assert.equal(n, 12);
   await page.tutup();
 });
 
@@ -249,22 +249,56 @@ test("gabungan menampilkan total orang unik sama dengan jumlah profil", async ()
 
 /* ---------- Task 6: produk, harga member, modal Drip ---------- */
 
-test("harga member hanya mengirim isian lebih dari nol dan hapus semua meminta konfirmasi", async () => {
+test("harga reseller menyimpan diskon persen dan menolak di atas 100", async () => {
   const page = await baru(1280);
   await buka(page, "harga-member");
-  const kolom = page.locator("[data-kunci]").first();
-  await kolom.fill("1.234");
-  await page.click("#hm-simpan");
+  assert.equal(await page.inputValue("#rs-diskon"), "15");
+  await page.fill("#rs-diskon", "150");
+  await page.click("#rs-simpan");
+  assert.match(await page.locator("#rs-err").innerText(), /0 sampai 100/);
+  await page.fill("#rs-diskon", "20");
+  await page.click("#rs-simpan");
   await page.waitForSelector(".toast");
-  const r = (await panggilan(page)).filter((c) => c.fn === "rpc" && c.args[0] === "simpan_harga_member");
-  assert.equal(r.length, 1);
-  const nilaiKirim = Object.values(r[0].args[1].p_harga);
-  assert.ok(nilaiKirim.includes(1234));
-  assert.ok(nilaiKirim.every((v) => v > 0));
-  await page.click("#hm-hapus");
+  const u = (await panggilan(page)).filter((c) => c.fn === "update" && c.args[0] === "reseller_setting");
+  assert.equal(u.length, 1);
+  assert.deepEqual(u[0].args[2], { diskon: 20 });
+  await page.tutup();
+});
+
+test("atur reseller: tambah email, tolak email salah dan ganda, hapus meminta konfirmasi", async () => {
+  const page = await baru(1280);
+  await buka(page, "reseller");
+  assert.equal(await page.locator('[data-reseller="reseller1@example.com"]').count(), 1);
+  await page.fill("#rs-email", "bukan-email");
+  await page.click("#rs-tambah");
+  assert.match(await page.locator("#rs-email-err").innerText(), /email/i);
+  await page.fill("#rs-email", "  Baru@Example.com ");
+  await page.click("#rs-tambah");
+  await page.waitForSelector('[data-reseller="baru@example.com"]');
+  await page.fill("#rs-email", "baru@example.com");
+  await page.click("#rs-tambah");
+  await page.waitForFunction(() => /duplicate|sudah/i.test(document.querySelector("#rs-email-err")?.innerText || ""));
+  await page.locator('[data-reseller="baru@example.com"] .hapus').click();
   assert.equal(await page.locator("#dialog").isVisible(), true);
   await page.click("#dialog-batal");
-  assert.equal((await panggilan(page)).filter((c) => c.fn === "rpc").length, 1);
+  assert.equal(await page.locator('[data-reseller="baru@example.com"]').count(), 1);
+  await page.locator('[data-reseller="baru@example.com"] .hapus').click();
+  await page.click("#dialog-ya");
+  await page.waitForSelector('[data-reseller="baru@example.com"]', { state: "detached" });
+  await page.tutup();
+});
+
+test("promo menyimpan maksimal pemakaian per akun", async () => {
+  const page = await baru(1280);
+  await buka(page, "promo");
+  await page.fill("#pr-kode", "satukali");
+  await page.fill("#pr-nilai", "10");
+  await page.fill("#pr-maks-akun", "1");
+  await page.click("#pr-buat");
+  await page.waitForSelector('[data-promo="SATUKALI"]');
+  const i = (await panggilan(page)).filter((c) => c.fn === "insert" && c.args[0] === "promos");
+  assert.equal(i[0].args[1].maks_per_akun, 1);
+  assert.match(await page.locator('[data-promo="SATUKALI"]').innerText(), /1 per akun/);
   await page.tutup();
 });
 
@@ -377,7 +411,7 @@ test("semua halaman terbuka tanpa galat JavaScript di lebar 390 dan 1280", async
   for (const lebar of [390, 1280]) {
     const page = await baru(lebar);
     await buka(page, "dashboard");
-    for (const h of ["order", "topup", "user", "akun", "gabungan", "harga-member", "modal-drip", "promo", "tukar", "hadiah"]) {
+    for (const h of ["order", "topup", "user", "akun", "gabungan", "reseller", "harga-member", "modal-drip", "promo", "tukar", "hadiah"]) {
       await ke(page, h);
       const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
       assert.ok(sw <= iw, `${h} @${lebar}: scrollWidth ${sw} > ${iw}`);
