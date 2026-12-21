@@ -53,3 +53,16 @@ test("renderTable meng-escape label kolom", () => {
   const h = renderTable([{ key: "a", label: "<b>" }], [{ a: 1 }]);
   assert.equal(h.includes("<b>"), false);
 });
+
+test("renderTable memberi kelas baris pada tr dan kartu lewat kelasBaris", () => {
+  const h = renderTable([{ key: "a", label: "A" }], [{ a: 1, rugi: true }, { a: 2, rugi: false }], { kelasBaris: (r) => (r.rugi ? "rugi" : "") });
+  assert.match(h, /<tr class="rugi">/);
+  assert.match(h, /<div class="kartu rugi">/);
+  assert.equal((h.match(/class="rugi"/g) || []).length, 1);
+  assert.match(h, /<tr class="">|<tr>/);
+});
+
+test("renderTable meng-escape kelas baris", () => {
+  const h = renderTable([{ key: "a", label: "A" }], [{ a: 1 }], { kelasBaris: () => '"><script>' });
+  assert.equal(h.includes("<script>"), false);
+});
