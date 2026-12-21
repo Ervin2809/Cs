@@ -44,7 +44,10 @@ export function cekPromo(f) {
   const mapMentah = String(f.maksPerAkun ?? "").trim();
   const maksPerAkun = mapMentah === "" ? 0 : ke(mapMentah);
   if (!Number.isInteger(maksPerAkun) || maksPerAkun > 1000) return gagal("Maksimal pemakaian per akun harus angka 0 sampai 1.000 (0 = tanpa batas).");
-  return { ok: true, data: { kode, jenis: f.jenis, nilai, kuota: ke(f.kuota) || 0, maks_per_akun: maksPerAkun, sampai: sampai.nilai } };
+  const mpMentah = String(f.maksPerangkat ?? "").trim();
+  const maksPerangkat = mpMentah === "" ? 0 : ke(mpMentah);
+  if (!Number.isInteger(maksPerangkat) || maksPerangkat > 100000) return gagal("Maksimal perangkat harus angka 0 sampai 100.000 (0 = tanpa batas).");
+  return { ok: true, data: { kode, jenis: f.jenis, nilai, kuota: ke(f.kuota) || 0, maks_per_akun: maksPerAkun, maks_perangkat: maksPerangkat, sampai: sampai.nilai } };
 }
 
 export function cekTukar(f) {
