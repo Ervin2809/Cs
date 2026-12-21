@@ -121,3 +121,8 @@ test("parseSqlResult menerima array langsung", () => {
 test("parseSqlResult melempar ApiError untuk pesan galat", () => {
   assert.throws(() => parseSqlResult("ERROR: 42P01: relation does not exist"), (e) => e instanceof ApiError && /42P01/.test(e.message));
 });
+
+test("tabel reseller diizinkan", () => {
+  assert.match(sqlSelect("resellers", {}), /public\.resellers/);
+  assert.match(sqlSelect("reseller_setting", {}), /public\.reseller_setting/);
+});
