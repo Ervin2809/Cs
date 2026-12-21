@@ -20,7 +20,7 @@ export async function render(ctx) {
     el.querySelector("#hd-err").textContent = "";
     b.disabled = true;
     try { await api.rpc("simpan_hadiah", { p_hadiah: susunHadiah(entri) }); toast("Hadiah tersimpan."); }
-    catch (e) { if (!(e && e.status === 401)) el.querySelector("#hd-err").textContent = pesanGalat(e); }
+    catch (e) { if (!(e && e.status === 401)) { const x = el.querySelector("#hd-err"); if (x) x.textContent = pesanGalat(e); }; }
     finally { b.disabled = false; }
   });
 }

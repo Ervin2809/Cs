@@ -104,3 +104,19 @@ test("kelasStatus memetakan status ke kelas warna", () => {
   assert.equal(kelasStatus("tinjau"), "st-tinjau");
   assert.equal(kelasStatus("aneh"), "st-tunggu");
 });
+
+test("angka desimal, tanda minus, dan notasi ilmiah ditolak, bukan diam-diam dibaca salah", () => {
+  for (const s of ["10000.50", "1e6", "-5000", "1,5", "12abc"]) assert.equal(cekHarga(s).ok, false, s);
+  assert.equal(cekHarga("1.234").nilai, 1234);
+  assert.equal(cekHarga("Rp 15.000").nilai, 15000);
+  assert.equal(cekStok("1.5").ok, false);
+  assert.equal(cekStok("-5").ok, false);
+  assert.equal(cekPromo({ kode: "ABC", jenis: "persen", nilai: "1.5" }).ok, false);
+  assert.equal(cekPromo({ kode: "ABC", jenis: "nominal", nilai: "99999999999" }).ok, false);
+  assert.equal(cekPromo({ kode: "ABC", jenis: "nominal", nilai: "5000", kuota: "-1" }).ok, false);
+});
+
+test("susunHargaMember membuang isian tidak valid dan di atas batas", () => {
+  const h = susunHargaMember([{ kunci: "a|1", nilai: "1.234" }, { kunci: "b|1", nilai: "500000000000" }, { kunci: "c|1", nilai: "1e20" }, { kunci: "d|1", nilai: "0" }]);
+  assert.deepEqual(h, { "a|1": 1234 });
+});

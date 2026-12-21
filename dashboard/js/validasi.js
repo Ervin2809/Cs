@@ -1,7 +1,9 @@
 // Aturan input sama dengan panel admin lama di web Al (harga, promo, kode tukar, hadiah).
+// Hanya angka bulat, boleh pakai titik pemisah ribuan ("1.234") dan awalan "Rp". Desimal, minus, dan huruf ditolak (NaN).
 const ke = (s) => {
-  const d = String(s ?? "").replace(/\D/g, "");
-  return d === "" ? NaN : parseInt(d, 10);
+  const t = String(s ?? "").trim().replace(/^rp\s*/i, "");
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(t)) return NaN;
+  return parseInt(t.replace(/\./g, ""), 10);
 };
 const gagal = (pesan) => ({ ok: false, pesan });
 const bersih = (s, maks) => String(s ?? "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, maks);
@@ -33,8 +35,10 @@ export function cekPromo(f) {
   if (kode.length < 3) return gagal("Kode minimal 3 huruf atau angka.");
   if (f.jenis !== "persen" && f.jenis !== "nominal") return gagal("Pilih jenis promo.");
   const nilai = ke(f.nilai) || 0;
+  const kuotaMentah = String(f.kuota ?? "").trim();
+  if (kuotaMentah !== "" && Number.isNaN(ke(kuotaMentah))) return gagal("Kuota harus angka 0 atau lebih.");
   if (f.jenis === "persen" && (nilai < 1 || nilai > 100)) return gagal("Persen harus 1 sampai 100.");
-  if (f.jenis === "nominal" && nilai <= 0) return gagal("Isi nilai potongan.");
+  if (f.jenis === "nominal" && (nilai <= 0 || nilai > 100000000)) return gagal("Nilai potongan Rp1 sampai Rp100.000.000.");
   const sampai = tanggalAtauNull(f.sampai);
   if (!sampai.ok) return gagal("Tanggal berlaku tidak valid.");
   return { ok: true, data: { kode, jenis: f.jenis, nilai, kuota: ke(f.kuota) || 0, sampai: sampai.nilai } };
@@ -74,7 +78,7 @@ export function susunHargaMember(entri) {
   const out = {};
   for (const { kunci, nilai } of entri) {
     const n = ke(nilai);
-    if (n > 0) out[kunci] = n;
+    if (n > 0 && n <= 100000000) out[kunci] = n;
   }
   return out;
 }
