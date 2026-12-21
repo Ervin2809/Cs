@@ -25,7 +25,7 @@ test("cekStok menerima nol dan menolak kosong atau terlalu besar", () => {
 test("cekPromo menormalkan kode jadi huruf besar tanpa karakter aneh", () => {
   const r = cekPromo({ kode: " hemat 10! ", jenis: "persen", nilai: "10", kuota: "0", sampai: "" });
   assert.equal(r.ok, true);
-  assert.deepEqual(r.data, { kode: "HEMAT10", jenis: "persen", nilai: 10, kuota: 0, maks_per_akun: 0, sampai: null });
+  assert.deepEqual(r.data, { kode: "HEMAT10", jenis: "persen", nilai: 10, kuota: 0, maks_per_akun: 0, maks_perangkat: 0, sampai: null });
 });
 
 test("cekPromo menolak kode pendek, persen di luar 1-100, dan nominal kosong", () => {
@@ -138,4 +138,10 @@ test("cekDiskon menerima bilangan bulat 0 sampai 100 saja", () => {
 test("cekEmail merapikan huruf besar dan menolak format salah", () => {
   assert.equal(cekEmail("  Budi@Gmail.COM ").nilai, "budi@gmail.com");
   for (const s of ["", "budi", "budi@", "@x.com", "a b@x.com", "a@b", "a@@b.com"]) assert.equal(cekEmail(s).ok, false, s);
+});
+
+test("promo: maksimal perangkat, kosong berarti tanpa batas, tidak valid ditolak", () => {
+  assert.equal(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerangkat: "5" }).data.maks_perangkat, 5);
+  assert.equal(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerangkat: "" }).data.maks_perangkat, 0);
+  for (const s of ["-1", "1.5", "abc", "100001"]) assert.match(cekPromo({ kode: "ABC", jenis: "persen", nilai: "10", maksPerangkat: s }).pesan, /perangkat/i, s);
 });

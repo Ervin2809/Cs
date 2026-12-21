@@ -294,11 +294,14 @@ test("promo menyimpan maksimal pemakaian per akun", async () => {
   await page.fill("#pr-kode", "satukali");
   await page.fill("#pr-nilai", "10");
   await page.fill("#pr-maks-akun", "1");
+  await page.fill("#pr-maks-perangkat", "3");
   await page.click("#pr-buat");
   await page.waitForSelector('[data-promo="SATUKALI"]');
   const i = (await panggilan(page)).filter((c) => c.fn === "insert" && c.args[0] === "promos");
   assert.equal(i[0].args[1].maks_per_akun, 1);
+  assert.equal(i[0].args[1].maks_perangkat, 3);
   assert.match(await page.locator('[data-promo="SATUKALI"]').innerText(), /1 per akun/);
+  assert.match(await page.locator('[data-promo="SATUKALI"]').innerText(), /3 perangkat/);
   await page.tutup();
 });
 
