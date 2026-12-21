@@ -88,11 +88,11 @@ test("di HP tab bawah tampil dan sidebar tersembunyi", async () => {
   await page.tutup();
 });
 
-test("menu memuat semua 12 halaman", async () => {
+test("menu memuat semua 11 halaman", async () => {
   const page = await baru(1280);
   await buka(page);
   const n = await page.locator("nav.sidebar a[data-nav]").count();
-  assert.equal(n, 12);
+  assert.equal(n, 11);
   await page.tutup();
 });
 
@@ -249,44 +249,6 @@ test("gabungan menampilkan total orang unik sama dengan jumlah profil", async ()
 
 /* ---------- Task 6: produk, harga member, modal Drip ---------- */
 
-test("produk menolak harga 0 dengan pesan dan tanpa memanggil server", async () => {
-  const page = await baru(1280);
-  await buka(page, "produk");
-  const baris = page.locator('[data-paket="pk1"]');
-  await baris.locator(".in-harga").fill("0");
-  await baris.locator(".simpan").click();
-  assert.match(await baris.locator(".pesan-err").innerText(), /Rp1/);
-  assert.equal((await panggilan(page)).filter((c) => c.fn === "update").length, 0);
-  await page.tutup();
-});
-
-test("produk menyimpan harga valid setelah konfirmasi", async () => {
-  const page = await baru(1280);
-  await buka(page, "produk");
-  const baris = page.locator('[data-paket="pk1"]');
-  await baris.locator(".in-harga").fill("7500");
-  await baris.locator(".simpan").click();
-  await page.click("#dialog-ya");
-  await page.waitForSelector(".toast");
-  const u = (await panggilan(page)).filter((c) => c.fn === "update");
-  assert.equal(u.length, 1);
-  assert.deepEqual(u[0].args.slice(0, 2), ["product_packages", { id: "pk1" }]);
-  assert.equal(u[0].args[2].harga, 7500);
-  await page.tutup();
-});
-
-test("tombol simpan nonaktif selama permintaan berjalan", async () => {
-  const page = await baru(1280);
-  await buka(page, "produk", "demo=1&lambat=600");
-  const baris = page.locator('[data-paket="pk1"]');
-  await baris.locator(".in-harga").fill("7500");
-  await baris.locator(".simpan").click();
-  await page.click("#dialog-ya");
-  assert.equal(await baris.locator(".simpan").isDisabled(), true);
-  await page.waitForSelector(".toast");
-  await page.tutup();
-});
-
 test("harga member hanya mengirim isian lebih dari nol dan hapus semua meminta konfirmasi", async () => {
   const page = await baru(1280);
   await buka(page, "harga-member");
@@ -415,7 +377,7 @@ test("semua halaman terbuka tanpa galat JavaScript di lebar 390 dan 1280", async
   for (const lebar of [390, 1280]) {
     const page = await baru(lebar);
     await buka(page, "dashboard");
-    for (const h of ["order", "topup", "user", "akun", "gabungan", "produk", "harga-member", "modal-drip", "promo", "tukar", "hadiah"]) {
+    for (const h of ["order", "topup", "user", "akun", "gabungan", "harga-member", "modal-drip", "promo", "tukar", "hadiah"]) {
       await ke(page, h);
       const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
       assert.ok(sw <= iw, `${h} @${lebar}: scrollWidth ${sw} > ${iw}`);
