@@ -3,7 +3,7 @@
 Web statis (HTML + JavaScript modul, tanpa build). Responsif: sidebar di laptop, tab bawah di HP.
 
 ## Menu
-Dashboard (omzet, modal Drip, untung, rugi, saldo Drip, grafik, per web) · Order · Top-up · User · Akun per web (terpisah) · Gabungan (total orang 2 web) · Produk & stok · Harga member · Modal Drip · Kode promo · Tukar kode · Hadiah juara.
+Dashboard (omzet, modal Drip, untung, rugi, saldo Drip, grafik, per web) · Order · Top-up · User · Akun per web (terpisah) · Gabungan (total orang 2 web) · Produk & stok · Harga member · Modal Drip · Kode promo · Tukar kode · Hadiah juara · Maintenance Mode (AL-STORE / ALXITTER).
 
 ## Menjalankan
 ```
