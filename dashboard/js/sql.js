@@ -127,3 +127,18 @@ export function parseSqlResult(input) {
     throw new ApiError(500, teks.slice(0, 300) || "Jawaban SQL kosong.");
   }
 }
+
+
+// Konfirmasi hanya order gagal karena saldo Drip admin kurang.
+export function sqlKonfirmasiPesananManual(id, catatan = "") {
+  if (typeof id !== "string" || !id.trim()) throw new Error("ID order tidak valid.");
+  const note = String(catatan || "").trim().slice(0, 500);
+  return `update public.orders
+    set status = 'lunas',
+        paid_at = coalesce(paid_at, now()),
+        catatan = ${lit(note ? "Dikirim manual oleh admin: " + note : "Dikirim manual oleh admin")}
+    where id = ${lit(id.trim())}
+      and status = 'gagal'
+      and lower(coalesce(catatan, '')) like '%saldo drip admin kurang%'
+    returning id, status`;
+}
