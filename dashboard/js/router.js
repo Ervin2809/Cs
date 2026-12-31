@@ -1,5 +1,5 @@
 export const HALAMAN = [
-  "dashboard", "order", "topup", "user", "akun", "gabungan",
+  "dashboard", "order", "manual-order", "topup", "user", "akun", "gabungan",
   "reseller", "harga-member", "modal-drip", "promo", "tukar", "hadiah", "maintenance",
 ];
 export const APPS = ["ALSTORE", "ALXITTER", "SEMUA"];
