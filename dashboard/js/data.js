@@ -2,7 +2,7 @@ import { tambahModal } from "./stats.js";
 import { muatModal } from "./modal.js";
 
 // Kolom ditulis eksplisit supaya keys lisensi, token pembayaran, gambar QRIS, dan nomor HP tidak pernah ikut terambil.
-const KOLOM_ORDER = "id,user_id,produk,paket,jumlah,total,status,sku,app,cara,promo,created_at,paid_at";
+const KOLOM_ORDER = "id,user_id,produk,paket,jumlah,total,status,catatan,sku,app,cara,promo,created_at,paid_at";
 const KOLOM_TOPUP = "id,user_id,nominal,status,app,created_at,paid_at";
 const KOLOM_PROFIL = "id,uid,username,saldo_alstore,saldo_alxitter,is_admin,created_at,alstore_user_id,alxitter_user_id";
 
