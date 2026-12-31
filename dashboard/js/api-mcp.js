@@ -1,5 +1,5 @@
 import { ApiError } from "./errors.js";
-import { sqlSelect, sqlInsert, sqlUpdate, sqlDelete, sqlSimpanHargaMember, sqlSimpanHadiah, parseSqlResult } from "./sql.js";
+import { sqlSelect, sqlInsert, sqlUpdate, sqlDelete, sqlSimpanHargaMember, sqlSimpanHadiah, sqlKonfirmasiPesananManual, parseSqlResult } from "./sql.js";
 
 const BATAS_BAWAAN = 5000;
 
@@ -22,6 +22,7 @@ export function createMcpApi({ runSql }) {
   const RPC = {
     simpan_harga_member: (a) => sqlSimpanHargaMember(a?.p_harga ?? {}),
     simpan_hadiah: (a) => sqlSimpanHadiah(a?.p_hadiah ?? {}),
+    konfirmasi_pesanan_manual: (a) => [sqlKonfirmasiPesananManual(a?.p_order_id, a?.p_catatan)],
   };
   return {
     mode: "mcp",
@@ -38,7 +39,7 @@ export function createMcpApi({ runSql }) {
     async rpc(nama, args) {
       const buat = RPC[nama];
       if (!buat) throw new Error("RPC tidak dikenal di mode konektor: " + nama);
-      for (const q of buat(args)) await runSql(q);
+      let hasil; for (const q of buat(args)) hasil = await runSql(q); if (nama === "konfirmasi_pesanan_manual" && (!Array.isArray(hasil) || !hasil.length)) throw new Error("Order tidak ditemukan atau bukan order gagal karena saldo Drip kurang."); return hasil;
     },
     async drip() {
       throw new ApiError(501, "Saldo dan modal Drip asli hanya bisa dibaca dari dashboard yang di-host (login), bukan dari artefak ini.");
